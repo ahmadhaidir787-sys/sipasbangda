@@ -1,0 +1,10 @@
+config/database.local.php
+.env
+.env.*
+storage/uploads/*
+!storage/uploads/.htaccess
+!storage/uploads/.gitkeep
+storage/backups/*
+!storage/backups/.htaccess
+!storage/backups/.gitkeep
+*.log

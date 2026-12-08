@@ -1,0 +1,7 @@
+Options -Indexes
+<FilesMatch "^(database\.sql|README.*\.txt|\.env.*|\.git.*)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(setup_admin\.php)$">
+  # Hapus file setup_admin.php setelah akun Super Admin pertama dibuat, atau aktifkan "Require all denied".
+</FilesMatch>
