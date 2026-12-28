@@ -1,10 +1,12 @@
-config/database.local.php
+node_modules/
+.next/
+out/
 .env
 .env.*
+!.env.example
 storage/uploads/*
-!storage/uploads/.htaccess
 !storage/uploads/.gitkeep
 storage/backups/*
-!storage/backups/.htaccess
 !storage/backups/.gitkeep
 *.log
+next-env.d.ts
