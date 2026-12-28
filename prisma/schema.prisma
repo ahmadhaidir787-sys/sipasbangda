@@ -480,6 +480,101 @@ model users {
   surat_masuk_status_histories                      surat_masuk_status_histories[]
   user_roles                                        user_roles[]
   units                                             units                               @relation(fields: [unit_id], references: [id], map: "fk_users_unit")
+  srikandi_profiles                                 srikandi_profiles[]
+  srikandi_sync_runs                                srikandi_sync_runs[]
+  srikandi_documents                                srikandi_documents[]
+  srikandi_attachments                              srikandi_attachments[]
 
   @@index([unit_id, is_active], map: "idx_users_unit_active")
+}
+
+model srikandi_profiles {
+  id                 BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  owner_user_id      BigInt               @db.UnsignedBigInt
+  profile_code       String               @db.VarChar(60)
+  label              String               @db.VarChar(150)
+  unit_kerja         String?              @db.VarChar(200)
+  session_status     String               @default("UNKNOWN") @db.VarChar(30)
+  last_checked_at    DateTime?            @db.DateTime(0)
+  last_sync_at       DateTime?            @db.DateTime(0)
+  created_at         DateTime?            @default(now()) @db.Timestamp(0)
+  updated_at         DateTime?            @default(now()) @db.Timestamp(0)
+  users              users                @relation(fields: [owner_user_id], references: [id], onDelete: Cascade, map: "fk_srikandi_prof_user")
+  srikandi_sync_runs srikandi_sync_runs[]
+  srikandi_documents srikandi_documents[]
+
+  @@unique([owner_user_id, profile_code], map: "uq_srikandi_profile_owner_code")
+  @@index([owner_user_id], map: "idx_srikandi_prof_owner")
+}
+
+model srikandi_sync_runs {
+  id                BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  owner_user_id     BigInt            @db.UnsignedBigInt
+  profile_id        BigInt            @db.UnsignedBigInt
+  module_source     String            @db.VarChar(50)
+  status            String            @default("RUNNING") @db.VarChar(30)
+  total_fetched     Int               @default(0) @db.UnsignedInt
+  new_items         Int               @default(0) @db.UnsignedInt
+  updated_items     Int               @default(0) @db.UnsignedInt
+  error_message     String?           @db.Text
+  started_at        DateTime          @default(now()) @db.DateTime(0)
+  finished_at       DateTime?         @db.DateTime(0)
+  users             users             @relation(fields: [owner_user_id], references: [id], onDelete: Cascade, map: "fk_srikandi_run_user")
+  srikandi_profiles srikandi_profiles @relation(fields: [profile_id], references: [id], onDelete: Cascade, map: "fk_srikandi_run_prof")
+
+  @@index([owner_user_id, started_at], map: "idx_srikandi_run_owner_date")
+  @@index([profile_id], map: "idx_srikandi_run_prof")
+}
+
+model srikandi_documents {
+  id                   BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  owner_user_id        BigInt                 @db.UnsignedBigInt
+  profile_id           BigInt                 @db.UnsignedBigInt
+  external_key         String                 @db.Char(64)
+  module_source        String                 @db.VarChar(50)
+  nomor_naskah         String                 @db.VarChar(180)
+  tanggal_naskah_raw   String?                @db.VarChar(120)
+  tanggal_surat        DateTime?              @db.Date
+  pengirim             String?                @db.VarChar(300)
+  penerima             String?                @db.Text
+  perihal              String                 @db.VarChar(500)
+  sifat_naskah         String?                @db.VarChar(50)
+  status_srikandi      String?                @db.VarChar(120)
+  isi_ringkas          String?                @db.Text
+  raw_text             String?                @db.LongText
+  detail_url           String?                @db.VarChar(1000)
+  verifikator_json     Json?
+  penandatangan_json   Json?
+  linimasa_json        Json?
+  detail_metadata      Json?
+  scraped_at           DateTime               @default(now()) @db.DateTime(0)
+  updated_at           DateTime               @default(now()) @db.DateTime(0)
+  users                users                  @relation(fields: [owner_user_id], references: [id], onDelete: Cascade, map: "fk_srikandi_doc_user")
+  srikandi_profiles    srikandi_profiles      @relation(fields: [profile_id], references: [id], onDelete: Cascade, map: "fk_srikandi_doc_prof")
+  srikandi_attachments srikandi_attachments[]
+
+  @@unique([owner_user_id, profile_id, external_key], map: "uq_srikandi_doc_owner_profile_key")
+  @@index([owner_user_id, module_source], map: "idx_srikandi_doc_owner_mod")
+  @@index([owner_user_id, nomor_naskah], map: "idx_srikandi_doc_owner_nomor")
+  @@index([owner_user_id, status_srikandi], map: "idx_srikandi_doc_owner_status")
+  @@index([profile_id], map: "idx_srikandi_doc_prof")
+}
+
+model srikandi_attachments {
+  id                 BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  owner_user_id      BigInt             @db.UnsignedBigInt
+  document_id        BigInt             @db.UnsignedBigInt
+  filename           String             @db.VarChar(255)
+  file_type          String             @default("pdf") @db.VarChar(30)
+  size_bytes         BigInt             @default(0) @db.UnsignedBigInt
+  sha256             String?            @db.Char(64)
+  storage_path       String             @db.VarChar(500)
+  is_valid_pdf       Boolean            @default(false)
+  downloaded_at      DateTime           @default(now()) @db.DateTime(0)
+  users              users              @relation(fields: [owner_user_id], references: [id], onDelete: Cascade, map: "fk_srikandi_att_user")
+  srikandi_documents srikandi_documents @relation(fields: [document_id], references: [id], onDelete: Cascade, map: "fk_srikandi_att_doc")
+
+  @@index([owner_user_id], map: "idx_srikandi_att_owner")
+  @@index([document_id], map: "idx_srikandi_att_doc")
+  @@index([sha256], map: "idx_srikandi_att_hash")
 }

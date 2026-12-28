@@ -19,6 +19,7 @@ import {
   LogOut,
   Search,
   CheckCircle2,
+  CloudDownload,
   Menu,
   X,
 } from "lucide-react";
@@ -71,6 +72,7 @@ const NAV_ITEMS: NavItem[] = [
     roles: ["SUPER_ADMIN", "ADMIN_PERSURATAN", "VERIFIKATOR"],
   },
   { href: "/tracking", label: "Tracking Surat", icon: Search },
+  { href: "/srikandi", label: "Backup SRIKANDI", icon: CloudDownload },
   {
     href: "/arsip",
     label: "Arsip Digital",
